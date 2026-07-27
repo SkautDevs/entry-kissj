@@ -28,6 +28,7 @@ class ListPageTest extends AppTestCase
         self::assertStringContainsString('🎪 na akci', $body);
         self::assertStringContainsString('👋 pryč', $body);
         self::assertStringContainsString('bearerToken=TESTTOKEN', $response->getHeaderLine('Set-Cookie'));
+        self::assertStringContainsString('https://kissj.test/v3/entry/participant/1', $body);
     }
 
     public function testExpiredTokenRedirectsToTokenForm(): void

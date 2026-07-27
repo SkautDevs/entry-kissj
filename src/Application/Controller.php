@@ -83,7 +83,6 @@ class Controller
             'main.twig',
             [
                 'list' => $jsonDecode,
-                'kissj_base_url' => ApplicationGetter::KISSJ_BASE_URI,
             ],
         );
     }

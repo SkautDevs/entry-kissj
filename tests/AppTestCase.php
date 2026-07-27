@@ -17,6 +17,11 @@ use Slim\Psr7\Factory\ServerRequestFactory;
 
 abstract class AppTestCase extends TestCase
 {
+    public const TEST_CONFIG = [
+        'kissj_base_uri' => 'https://kissj.test/',
+        'adult_cutoff_date' => '2008-08-01',
+    ];
+
     protected MockHandler $mockHandler;
 
     protected function setUp(): void
@@ -29,7 +34,7 @@ abstract class AppTestCase extends TestCase
         $this->mockHandler = new MockHandler();
         $mockedClient = new Client(['handler' => HandlerStack::create($this->mockHandler)]);
 
-        $app = (new ApplicationGetter())->getApp();
+        $app = (new ApplicationGetter())->getApp(self::TEST_CONFIG);
         $container = $app->getContainer();
         self::assertInstanceOf(Container::class, $container);
         $container->set(Client::class, $mockedClient);

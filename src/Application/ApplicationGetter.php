@@ -12,12 +12,15 @@ use Zeuxisoo\Whoops\Slim\WhoopsMiddleware;
 
 class ApplicationGetter
 {
-    public const KISSJ_BASE_URI = 'https://staging.kissj.net/';
-
-    public function getApp(): App
+    /**
+     * @param array{kissj_base_uri: string, adult_cutoff_date: string}|null $config
+     */
+    public function getApp(?array $config = null): App
     {
+        $config ??= $this->loadConfig();
+
         $containerBuilder = new ContainerBuilder();
-        $containerBuilder->addDefinitions($this->getContainerDefinition());
+        $containerBuilder->addDefinitions($this->getContainerDefinition($config));
 
         $container = $containerBuilder->build();
         $app = Bridge::create($container);
@@ -29,24 +32,41 @@ class ApplicationGetter
     }
 
     /**
+     * @return array{kissj_base_uri: string, adult_cutoff_date: string}
+     */
+    private function loadConfig(): array
+    {
+        $localPath = __DIR__ . '/../../config.php';
+        $distPath = __DIR__ . '/../../config.dist.php';
+
+        /** @var array{kissj_base_uri: string, adult_cutoff_date: string} $config */
+        $config = file_exists($localPath) ? require $localPath : require $distPath;
+
+        return $config;
+    }
+
+    /**
+     * @param array{kissj_base_uri: string, adult_cutoff_date: string} $config
      * @return array<string,mixed>
      */
-    private function getContainerDefinition(): array
+    private function getContainerDefinition(array $config): array
     {
         $container = [];
         $container[Client::class] = new Client([
-            'base_uri' => self::KISSJ_BASE_URI,
+            'base_uri' => $config['kissj_base_uri'],
             'timeout'  => 5,
             'headers' => [
                 'Accept' => 'application/json',
                 'Authorization' => sprintf('Bearer %s', $_SESSION[Controller::BEARER_TOKEN_SESSION] ?? ''),
             ]
         ]);
-        $container[Twig::class] = function (): Twig {
+        $container[Twig::class] = function () use ($config): Twig {
             $twig = Twig::create([
                 __DIR__ . '/../Templates',
             ]);
             $twig->addExtension(new DebugExtension());
+            $twig->getEnvironment()->addGlobal('kissj_base_url', $config['kissj_base_uri']);
+            $twig->getEnvironment()->addGlobal('adult_cutoff_date', $config['adult_cutoff_date']);
 
             return $twig;
         };
