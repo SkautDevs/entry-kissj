@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Application;
 
+use GuzzleHttp\Psr7\Response as GuzzleResponse;
 use Tests\AppTestCase;
 
 class ListPageTest extends AppTestCase
@@ -27,5 +28,17 @@ class ListPageTest extends AppTestCase
         self::assertStringContainsString('🎪 na akci', $body);
         self::assertStringContainsString('👋 pryč', $body);
         self::assertStringContainsString('bearerToken=TESTTOKEN', $response->getHeaderLine('Set-Cookie'));
+    }
+
+    public function testExpiredTokenRedirectsToTokenForm(): void
+    {
+        $app = $this->getAppWithMockedKissj();
+        $_SESSION['bearerToken'] = 'EXPIREDTOKEN';
+        $this->mockHandler->append(new GuzzleResponse(401));
+
+        $response = $this->doRequest($app, 'GET', '/');
+
+        self::assertSame(302, $response->getStatusCode());
+        self::assertSame('/showBearerTokenInput', $response->getHeaderLine('Location'));
     }
 }
