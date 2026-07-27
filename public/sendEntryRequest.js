@@ -60,7 +60,13 @@ function sendTroopEntryRequest(form)
 
             const responseData = await response.json();
             if (response.ok) {
-                resultElement.innerText = "✔"
+                resultElement.innerText = "✔";
+                (responseData.alteredParticipantIds || []).forEach(id => {
+                    const memberElement = document.getElementById("roleListItem-" + id);
+                    if (memberElement) {
+                        memberElement.innerHTML = memberElement.innerHTML.replace('⌛ na cestě', '🎪 na akci');
+                    }
+                });
             }
         } catch (error) {
             resultElement.innerText = "☠";
