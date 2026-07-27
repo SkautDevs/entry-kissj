@@ -24,7 +24,7 @@
 {% if list.roles.ist %}
     {% include 'roleList.twig' with { 'role': 'servis', 'participants': list.roles.ist } %}
 {% endif %}
-{% if list.roles.ist %}
+{% if list.roles.guest %}
     {% include 'roleList.twig' with { 'role': 'guest', 'participants': list.roles.guest } %}
 {% endif %}
 {% endblock %}

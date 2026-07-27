@@ -41,4 +41,20 @@ class ListPageTest extends AppTestCase
         self::assertSame(302, $response->getStatusCode());
         self::assertSame('/showBearerTokenInput', $response->getHeaderLine('Location'));
     }
+
+    public function testGuestsRenderEvenWithoutIst(): void
+    {
+        $app = $this->getAppWithMockedKissj();
+        $_SESSION['bearerToken'] = 'TESTTOKEN';
+        $list = $this->loadExampleList();
+        /** @var array<string,mixed> $roles */
+        $roles = $list['roles'];
+        $roles['ist'] = [];
+        $list['roles'] = $roles;
+        $this->queueListResponse($list);
+
+        $response = $this->doRequest($app, 'GET', '/');
+
+        self::assertStringContainsString('Gustav Hostů', (string)$response->getBody());
+    }
 }
