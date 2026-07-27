@@ -58,4 +58,17 @@ class ListPageTest extends AppTestCase
 
         self::assertStringContainsString('Gustav Hostů', (string)$response->getBody());
     }
+
+    public function testAdultBadgeUsesConfiguredCutoffDate(): void
+    {
+        $app = $this->getAppWithMockedKissj();
+        $_SESSION['bearerToken'] = 'TESTTOKEN';
+        $this->queueListResponse($this->loadExampleList());
+
+        $response = $this->doRequest($app, 'GET', '/');
+        $body = (string)$response->getBody();
+
+        // Petr Malý (born 2007-01-01) is before the configured cutoff 2008-08-01 => adult
+        self::assertStringNotContainsString('17-', $body);
+    }
 }
