@@ -8,7 +8,7 @@
             class="inline"
             method="POST"
             action="{{ kissj_base_url ~ 'v3/entry/troop/' ~ p.id }}"
-            onclick="sendTroopEntryRequest(this)"
+            onsubmit="sendTroopEntryRequest(event, this, '{{ (p.firstname ~ ' ' ~ p.lastname)|e('js') }}')"
         >
             {% set troopSfh = true %}
             {% for participant in p.participants %}

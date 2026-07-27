@@ -161,3 +161,39 @@ footer {
 .inline {
     display: inline;
 }
+
+.resultOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: white;
+    cursor: pointer;
+    padding: 1em;
+}
+
+.resultOverlay h1 {
+    font-size: 4em;
+    margin: 0;
+}
+
+.resultOverlay p {
+    font-size: 2em;
+    margin: 0.5em 0 0 0;
+}
+
+.resultOverlay-success {
+    background-color: #1c7d2c;
+}
+
+.resultOverlay-rejected {
+    background-color: #b31313;
+}
+
+.resultOverlay-error {
+    background-color: #d97706;
+}

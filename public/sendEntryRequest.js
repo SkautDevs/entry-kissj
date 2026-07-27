@@ -1,76 +1,91 @@
-function sendEntryRequest(form, participantId)
+function getBearerTokenFromCookie()
 {
-    form.addEventListener('submit', async event => {
-        event.preventDefault();
-        const resultElement = form.getElementsByClassName("formResult")[0];
-        resultElement.innerText = "↻";
-
-        try {
-            const data = new FormData(form);
-            const response = await fetch(
-                form.action,
-                {
-                    method: 'POST',
-                    body: data,
-                    headers: {
-                        'authorization': 'Bearer ' + document.cookie.match(new RegExp('(^| )bearerToken=([^;]+)'))[2],
-                    }
-                },
-            );
-
-            const responseData = await response.json();
-            if (response.ok) {
-                resultElement.innerText = "✔"
-                console.log(participantId)
-
-                // Update the details element based on participantId
-                const detailsElement = document.getElementById("roleListItem-" + participantId);
-                if (detailsElement) {
-                    detailsElement.innerHTML = detailsElement.innerHTML.replace('🎪 na akci', '👋 pryč');
-                    detailsElement.innerHTML = detailsElement.innerHTML.replace('⌛ na cestě', '🎪 na akci');
-                }
-            }
-        } catch (error) {
-            resultElement.innerText = "☠";
-            console.log(error.message);
-        }
-    });
+    return document.cookie.match(new RegExp('(^| )bearerToken=([^;]+)'))[2];
 }
 
-
-function sendTroopEntryRequest(form)
+function updateParticipantStatus(participantId, isLeave)
 {
-    form.addEventListener('submit', async event => {
-        event.preventDefault();
-        const resultElement = form.getElementsByClassName("formResult")[0];
-        resultElement.innerText = "↻";
+    const rowElement = document.getElementById('roleListItem-' + participantId);
+    if (!rowElement) {
+        return;
+    }
+    if (isLeave) {
+        rowElement.innerHTML = rowElement.innerHTML.replace('🎪 na akci', '👋 pryč');
+    } else {
+        rowElement.innerHTML = rowElement.innerHTML.replace('⌛ na cestě', '🎪 na akci');
+    }
+}
 
-        try {
-            const data = new FormData(form);
-            const response = await fetch(
-                form.action,
-                {
-                    method: 'POST',
-                    body: data,
-                    headers: {
-                        'authorization': 'Bearer ' + document.cookie.match(new RegExp('(^| )bearerToken=([^;]+)'))[2],
-                    }
+async function sendEntryRequest(event, form, participantId, participantName)
+{
+    event.preventDefault();
+    const resultElement = form.getElementsByClassName('formResult')[0];
+    resultElement.innerText = '↻';
+    const isLeave = form.action.includes('/leave/');
+
+    try {
+        const response = await fetch(
+            form.action,
+            {
+                method: 'POST',
+                body: new FormData(form),
+                headers: {
+                    'authorization': 'Bearer ' + getBearerTokenFromCookie(),
                 },
-            );
+            },
+        );
 
-            const responseData = await response.json();
-            if (response.ok) {
-                resultElement.innerText = "✔";
-                (responseData.alteredParticipantIds || []).forEach(id => {
-                    const memberElement = document.getElementById("roleListItem-" + id);
-                    if (memberElement) {
-                        memberElement.innerHTML = memberElement.innerHTML.replace('⌛ na cestě', '🎪 na akci');
-                    }
-                });
-            }
-        } catch (error) {
-            resultElement.innerText = "☠";
-            console.log(error.message);
+        const responseData = await response.json();
+        if (!response.ok) {
+            resultElement.innerText = '☠';
+            const reason = responseData.reason ? ' — ' + responseData.reason : '';
+            showResultOverlay('rejected', 'ZAMÍTNUTO', participantName + reason);
+            return;
         }
-    });
+
+        resultElement.innerText = '✔';
+        updateParticipantStatus(participantId, isLeave);
+        showResultOverlay('success', isLeave ? 'ODCHOD OK' : 'VSTUP OK', participantName);
+    } catch (error) {
+        resultElement.innerText = '☠';
+        showResultOverlay('error', 'CHYBA SPOJENÍ', 'zkus znovu');
+        console.log(error.message);
+    }
+}
+
+async function sendTroopEntryRequest(event, form, leaderName)
+{
+    event.preventDefault();
+    const resultElement = form.getElementsByClassName('formResult')[0];
+    resultElement.innerText = '↻';
+
+    try {
+        const response = await fetch(
+            form.action,
+            {
+                method: 'POST',
+                body: new FormData(form),
+                headers: {
+                    'authorization': 'Bearer ' + getBearerTokenFromCookie(),
+                },
+            },
+        );
+
+        const responseData = await response.json();
+        if (!response.ok) {
+            resultElement.innerText = '☠';
+            const reason = responseData.reason ? ' — ' + responseData.reason : '';
+            showResultOverlay('rejected', 'ZAMÍTNUTO', leaderName + reason);
+            return;
+        }
+
+        resultElement.innerText = '✔';
+        const alteredIds = responseData.alteredParticipantIds || [];
+        alteredIds.forEach(id => updateParticipantStatus(id, false));
+        showResultOverlay('success', 'VSTUP OK', leaderName + ' + ' + alteredIds.length + ' lidí');
+    } catch (error) {
+        resultElement.innerText = '☠';
+        showResultOverlay('error', 'CHYBA SPOJENÍ', 'zkus znovu');
+        console.log(error.message);
+    }
 }

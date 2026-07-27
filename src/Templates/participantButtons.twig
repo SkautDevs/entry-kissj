@@ -2,7 +2,7 @@
         class="inline"
         method="POST"
         action="{{ kissj_base_url ~ 'v3/entry/participant/' ~ pButtons.id }}"
-        onclick="sendEntryRequest(this, {{ pButtons.id }})"
+        onsubmit="sendEntryRequest(event, this, {{ pButtons.id }}, '{{ (pButtons.firstname ~ ' ' ~ pButtons.lastname)|e('js') }}')"
 >
     <input type="submit" class="btn
     {% if not pButtons.sfh or pButtons.entryStatus != 'valid' %}
@@ -15,7 +15,7 @@
         class="inline"
         method="POST"
         action="{{ kissj_base_url ~ 'v3/leave/participant/' ~ pButtons.id }}"
-        onclick="sendEntryRequest(this, {{ pButtons.id }})"
+        onsubmit="sendEntryRequest(event, this, {{ pButtons.id }}, '{{ (pButtons.firstname ~ ' ' ~ pButtons.lastname)|e('js') }}')"
 >
     <input type="submit" class="btn
     {% if pButtons.entryStatus != 'used' %}
