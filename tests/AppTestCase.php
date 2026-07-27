@@ -9,6 +9,7 @@ use EntryKissj\Application\ApplicationGetter;
 use GuzzleHttp\Client;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Psr7\Response as GuzzleResponse;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use Slim\App;
@@ -51,5 +52,29 @@ abstract class AppTestCase extends TestCase
         }
 
         return $app->handle($request);
+    }
+
+    /**
+     * @return array<string,mixed>
+     */
+    protected function loadExampleList(): array
+    {
+        $json = (string)file_get_contents(__DIR__ . '/examples/entry-list.json');
+        /** @var array<string,mixed> $list */
+        $list = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+
+        return $list;
+    }
+
+    /**
+     * @param array<string,mixed> $list
+     */
+    protected function queueListResponse(array $list): void
+    {
+        $this->mockHandler->append(new GuzzleResponse(
+            200,
+            ['Content-Type' => 'application/json'],
+            (string)json_encode($list),
+        ));
     }
 }

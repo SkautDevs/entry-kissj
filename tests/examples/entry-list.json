@@ -1,0 +1,62 @@
+{
+    "eventName": "Test Event 2026",
+    "eventSlug": "test-event-2026",
+    "roles": {
+        "pl": {
+            "1": {
+                "id": 1,
+                "firstname": "Jana",
+                "lastname": "Nováková",
+                "nickname": "Šutr",
+                "patrolName": "Voňavky",
+                "tieCode": "ABCDEF",
+                "birthDate": {"date": "1990-05-01 00:00:00.000000", "timezone_type": 3, "timezone": "Europe/Prague"},
+                "entryStatus": "valid",
+                "sfh": true,
+                "participants": {
+                    "2": {
+                        "id": 2,
+                        "firstname": "Petr",
+                        "lastname": "Malý",
+                        "nickname": "",
+                        "patrolName": "Voňavky",
+                        "tieCode": "GHJKLM",
+                        "birthDate": {"date": "2007-01-01 00:00:00.000000", "timezone_type": 3, "timezone": "Europe/Prague"},
+                        "entryStatus": "valid",
+                        "sfh": true,
+                        "participants": []
+                    }
+                }
+            }
+        },
+        "tl": [],
+        "ist": {
+            "3": {
+                "id": 3,
+                "firstname": "Ivo",
+                "lastname": "Servisák",
+                "nickname": "Vrták",
+                "patrolName": null,
+                "tieCode": "NOPQRS",
+                "birthDate": {"date": "1985-03-03 00:00:00.000000", "timezone_type": 3, "timezone": "Europe/Prague"},
+                "entryStatus": "used",
+                "sfh": true,
+                "participants": []
+            }
+        },
+        "guest": {
+            "4": {
+                "id": 4,
+                "firstname": "Gustav",
+                "lastname": "Hostů",
+                "nickname": "",
+                "patrolName": null,
+                "tieCode": "TUVWXY",
+                "birthDate": {"date": "1970-07-07 00:00:00.000000", "timezone_type": 3, "timezone": "Europe/Prague"},
+                "entryStatus": "left",
+                "sfh": false,
+                "participants": []
+            }
+        }
+    }
+}

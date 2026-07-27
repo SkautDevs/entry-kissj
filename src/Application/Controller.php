@@ -71,16 +71,13 @@ class Controller
         $body = (string)$httpResponse->getBody();
         $jsonDecode = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
 
-        // Set cookie options
-        $cookieOptions = [
-            'expires' => time() + 60 * 60 * 24, // 24 hours from now
-            'path' => '',
-            'domain' => '',
-            'secure' => isset($_SERVER['HTTPS']), // Send only over HTTPS if connection is secure
-            'httponly' => false,
-            'samesite' => 'Strict',
-        ];
-        setcookie('bearerToken', $_SESSION[self::BEARER_TOKEN_SESSION], $cookieOptions);
+        // not HttpOnly - sendEntryRequest.js must read the token to call kissj directly
+        $bearerTokenCookie = sprintf(
+            'bearerToken=%s; Max-Age=86400; Path=/; SameSite=Strict%s',
+            urlencode((string)$_SESSION[self::BEARER_TOKEN_SESSION]),
+            isset($_SERVER['HTTPS']) ? '; Secure' : '',
+        );
+        $response = $response->withHeader('Set-Cookie', $bearerTokenCookie);
         return $twig->render(
             $response,
             'main.twig',
