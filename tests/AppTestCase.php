@@ -20,6 +20,7 @@ abstract class AppTestCase extends TestCase
     public const TEST_CONFIG = [
         'kissj_base_uri' => 'https://kissj.test/',
         'adult_cutoff_date' => '2008-08-01',
+        'sfh_required' => true,
     ];
 
     protected MockHandler $mockHandler;
@@ -29,12 +30,15 @@ abstract class AppTestCase extends TestCase
         $_SESSION = [];
     }
 
-    protected function getAppWithMockedKissj(): App
+    /**
+     * @param array{kissj_base_uri: string, adult_cutoff_date: string, sfh_required: bool}|null $config
+     */
+    protected function getAppWithMockedKissj(?array $config = null): App
     {
         $this->mockHandler = new MockHandler();
         $mockedClient = new Client(['handler' => HandlerStack::create($this->mockHandler)]);
 
-        $app = (new ApplicationGetter())->getApp(self::TEST_CONFIG);
+        $app = (new ApplicationGetter())->getApp($config ?? self::TEST_CONFIG);
         $container = $app->getContainer();
         self::assertInstanceOf(Container::class, $container);
         $container->set(Client::class, $mockedClient);

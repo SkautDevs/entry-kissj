@@ -5,7 +5,7 @@
         onsubmit="sendEntryRequest(event, this, {{ pButtons.id }}, '{{ (pButtons.firstname ~ ' ' ~ pButtons.lastname)|e('js') }}')"
 >
     <input type="submit" class="btn
-    {% if not pButtons.sfh or pButtons.entryStatus != 'valid' %}
+    {% if (sfh_required and not pButtons.sfh) or pButtons.entryStatus != 'valid' %}
         disabled" disabled="disabled
     {% endif %}
     " value="Samostatný vstup">

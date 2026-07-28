@@ -13,7 +13,7 @@ use Zeuxisoo\Whoops\Slim\WhoopsMiddleware;
 class ApplicationGetter
 {
     /**
-     * @param array{kissj_base_uri: string, adult_cutoff_date: string}|null $config
+     * @param array{kissj_base_uri: string, adult_cutoff_date: string, sfh_required: bool}|null $config
      */
     public function getApp(?array $config = null): App
     {
@@ -32,26 +32,26 @@ class ApplicationGetter
     }
 
     /**
-     * @return array{kissj_base_uri: string, adult_cutoff_date: string}
+     * @return array{kissj_base_uri: string, adult_cutoff_date: string, sfh_required: bool}
      */
     private function loadConfig(): array
     {
         $localPath = __DIR__ . '/../../config.php';
         $distPath = __DIR__ . '/../../config.dist.php';
 
-        /** @var array<string,string> $distConfig */
+        /** @var array<string,mixed> $distConfig */
         $distConfig = require $distPath;
-        /** @var array<string,string> $localConfig */
+        /** @var array<string,mixed> $localConfig */
         $localConfig = file_exists($localPath) ? require $localPath : [];
 
-        /** @var array{kissj_base_uri: string, adult_cutoff_date: string} $config */
+        /** @var array{kissj_base_uri: string, adult_cutoff_date: string, sfh_required: bool} $config */
         $config = array_merge($distConfig, $localConfig);
 
         return $config;
     }
 
     /**
-     * @param array{kissj_base_uri: string, adult_cutoff_date: string} $config
+     * @param array{kissj_base_uri: string, adult_cutoff_date: string, sfh_required: bool} $config
      * @return array<string,mixed>
      */
     private function getContainerDefinition(array $config): array
@@ -72,6 +72,7 @@ class ApplicationGetter
             $twig->addExtension(new DebugExtension());
             $twig->getEnvironment()->addGlobal('kissj_base_url', $config['kissj_base_uri']);
             $twig->getEnvironment()->addGlobal('adult_cutoff_date', $config['adult_cutoff_date']);
+            $twig->getEnvironment()->addGlobal('sfh_required', $config['sfh_required']);
 
             return $twig;
         };

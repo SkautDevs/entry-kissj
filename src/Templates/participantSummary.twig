@@ -1,4 +1,4 @@
-{% if p.sfh %} ✓ {% else %} ❌ SFH ❌ {% endif %} |
+{% if sfh_required %}{% if p.sfh %} ✓ {% else %} ❌ SFH ❌ {% endif %} |{% endif %}
 {{ p.firstname }} {{ p.lastname }}
 {% if p.nickname %} - {{ p.nickname }}{% endif %} |
 {% if p.patrolName %}{{ p.patrolName }} |{% endif %}

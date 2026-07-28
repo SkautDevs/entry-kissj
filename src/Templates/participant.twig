@@ -17,7 +17,7 @@
                 {% endif %}
             {% endfor %}
             <input type="submit" class="btn
-                {% if not troopSfh or not p.sfh or p.entryStatus == 'used' %}
+                {% if (sfh_required and (not troopSfh or not p.sfh)) or p.entryStatus == 'used' %}
                     disabled" disabled="disabled
                 {% endif %}
                 " value="Vstup celé skupiny">

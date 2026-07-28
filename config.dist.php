@@ -9,4 +9,6 @@ return [
     'kissj_base_uri' => 'https://staging.kissj.net/',
     // Participants born strictly before this date show as 18+ (use the event start date minus 18 years).
     'adult_cutoff_date' => '2006-08-01',
+    // Disable when the event does not use Safe From Harm (kissj then reports sfh=false for everyone).
+    'sfh_required' => true,
 ];

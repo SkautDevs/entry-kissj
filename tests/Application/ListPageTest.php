@@ -71,4 +71,61 @@ class ListPageTest extends AppTestCase
         // Petr Malý (born 2007-01-01) is before the configured cutoff 2008-08-01 => adult
         self::assertStringNotContainsString('17-', $body);
     }
+
+    public function testSfhBlocksEntryWhenRequired(): void
+    {
+        $app = $this->getAppWithMockedKissj();
+        $_SESSION['bearerToken'] = 'TESTTOKEN';
+        $list = $this->loadExampleList();
+        /** @var array<string,mixed> $roles */
+        $roles = $list['roles'];
+        /** @var array<string,mixed> $pl */
+        $pl = $roles['pl'];
+        $pl['1']['sfh'] = false;
+        $roles['pl'] = $pl;
+        $list['roles'] = $roles;
+        $this->queueListResponse($list);
+
+        $body = (string)$this->doRequest($app, 'GET', '/')->getBody();
+
+        self::assertStringContainsString('❌ SFH ❌', $body);
+        self::assertSame(1, preg_match('~v3/entry/participant/1.*?Samostatný vstup~s', $body, $matches));
+        self::assertStringContainsString('disabled', $matches[0]);
+    }
+
+    public function testSfhIgnoredWhenNotRequired(): void
+    {
+        $config = self::TEST_CONFIG;
+        $config['sfh_required'] = false;
+        $app = $this->getAppWithMockedKissj($config);
+        $_SESSION['bearerToken'] = 'TESTTOKEN';
+        $list = $this->loadExampleList();
+        /** @var array<string,mixed> $roles */
+        $roles = $list['roles'];
+        /** @var array<int|string,mixed> $pl */
+        $pl = $roles['pl'];
+        /** @var mixed $participantValue */
+        $participantValue = $pl['1'];
+        /** @var array<string,mixed> $participant */
+        $participant = is_array($participantValue) ? $participantValue : [];
+        $participant['sfh'] = false;
+        /** @var mixed $participantsValue */
+        $participantsValue = $participant['participants'];
+        /** @var array<string,mixed> $participants */
+        $participants = is_array($participantsValue) ? $participantsValue : [];
+        $participants['2']['sfh'] = false;
+        $participant['participants'] = $participants;
+        $pl['1'] = $participant;
+        $roles['pl'] = $pl;
+        $list['roles'] = $roles;
+        $this->queueListResponse($list);
+
+        $body = (string)$this->doRequest($app, 'GET', '/')->getBody();
+
+        self::assertStringNotContainsString('❌ SFH ❌', $body);
+        self::assertSame(1, preg_match('~v3/entry/participant/1.*?Samostatný vstup~s', $body, $entryMatches));
+        self::assertStringNotContainsString('disabled', $entryMatches[0]);
+        self::assertSame(1, preg_match('~v3/entry/troop/1.*?Vstup celé skupiny~s', $body, $troopMatches));
+        self::assertStringNotContainsString('disabled', $troopMatches[0]);
+    }
 }
