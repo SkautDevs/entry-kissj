@@ -39,8 +39,13 @@ class ApplicationGetter
         $localPath = __DIR__ . '/../../config.php';
         $distPath = __DIR__ . '/../../config.dist.php';
 
+        /** @var array<string,string> $distConfig */
+        $distConfig = require $distPath;
+        /** @var array<string,string> $localConfig */
+        $localConfig = file_exists($localPath) ? require $localPath : [];
+
         /** @var array{kissj_base_uri: string, adult_cutoff_date: string} $config */
-        $config = file_exists($localPath) ? require $localPath : require $distPath;
+        $config = array_merge($distConfig, $localConfig);
 
         return $config;
     }

@@ -49,7 +49,7 @@
         }
     },
     "scripts": {
-        "stan": "phpstan analyse --config=phpstan.neon src tests",
+        "stan": "phpstan analyse -c phpstan.neon src tests",
         "unit": "phpunit"
     }
 }

@@ -82,7 +82,7 @@ async function sendTroopEntryRequest(event, form, leaderName)
         resultElement.innerText = '✔';
         const alteredIds = responseData.alteredParticipantIds || [];
         alteredIds.forEach(id => updateParticipantStatus(id, false));
-        showResultOverlay('success', 'VSTUP OK', leaderName + ' + ' + alteredIds.length + ' lidí');
+        showResultOverlay('success', 'VSTUP OK', leaderName + ' — vstoupilo ' + alteredIds.length + ' lidí');
     } catch (error) {
         resultElement.innerText = '☠';
         showResultOverlay('error', 'CHYBA SPOJENÍ', 'zkus znovu');
