@@ -7,6 +7,7 @@
 <script type="text/javascript" src="sendEntryRequest.js"></script>
 <script type="text/javascript" src="resultOverlay.js"></script>
 <script type="text/javascript" src="autoRefresh.js"></script>
+<script type="text/javascript" src="scanQr.js"></script>
 <label for="inputFilter">
     Filtrování podle jména, TIE kódu, patroly...:
 </label>
@@ -17,6 +18,13 @@
        placeholder="zkus Šutr, LKMB, Voňavky..."
        onkeyup="filterInput()"
 >
+
+<button type="button" class="btn" id="scanButton" onclick="openScanView()">📷 Skenovat</button>
+
+<div class="scanView" id="scanView" style="display: none" data-kissj-base-url="{{ kissj_base_url }}">
+    <video id="scanVideo" playsinline muted></video>
+    <button type="button" class="btn scanClose" onclick="closeScanView()">✕ Zavřít</button>
+</div>
 
 {% if list.roles.pl %}
     {% include 'roleList.twig' with { 'role': 'skupiny', 'participants': list.roles.pl } %}

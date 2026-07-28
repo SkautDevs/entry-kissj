@@ -128,4 +128,18 @@ class ListPageTest extends AppTestCase
         self::assertSame(1, preg_match('~v3/entry/troop/1.*?Vstup celé skupiny~s', $body, $troopMatches));
         self::assertStringNotContainsString('disabled', $troopMatches[0]);
     }
+
+    public function testScanViewMarkupPresent(): void
+    {
+        $app = $this->getAppWithMockedKissj();
+        $_SESSION['bearerToken'] = 'TESTTOKEN';
+        $this->queueListResponse($this->loadExampleList());
+
+        $body = (string)$this->doRequest($app, 'GET', '/')->getBody();
+
+        self::assertStringContainsString('scanQr.js', $body);
+        self::assertStringContainsString('id="scanView"', $body);
+        self::assertStringContainsString('data-kissj-base-url="https://kissj.test/"', $body);
+        self::assertStringContainsString('Skenovat', $body);
+    }
 }
