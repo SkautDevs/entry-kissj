@@ -125,7 +125,7 @@ class ListPageTest extends AppTestCase
         self::assertStringNotContainsString('❌ SFH ❌', $body);
         self::assertSame(1, preg_match('~v3/entry/participant/1.*?Samostatný vstup~s', $body, $entryMatches));
         self::assertStringNotContainsString('disabled', $entryMatches[0]);
-        self::assertSame(1, preg_match('~v3/entry/troop/1.*?Vstup celé skupiny~s', $body, $troopMatches));
+        self::assertSame(1, preg_match('~v3/entry/group/1.*?Vstup celé skupiny~s', $body, $troopMatches));
         self::assertStringNotContainsString('disabled', $troopMatches[0]);
     }
 
