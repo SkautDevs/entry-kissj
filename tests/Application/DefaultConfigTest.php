@@ -20,14 +20,18 @@ class DefaultConfigTest extends TestCase
         $_SESSION = [];
     }
 
-    public function testAppBuiltWithoutConfigArgumentUsesDistConfigValues(): void
+    public function testDistConfigAloneRendersStagingUrls(): void
     {
         $_SESSION['bearerToken'] = 'TESTTOKEN';
+
+        // nonexistent local config path - only config.dist.php values apply
+        $config = (new ApplicationGetter())->loadConfig(__DIR__ . '/nonexistent-config.php');
+        self::assertSame('https://staging.kissj.net/', $config['kissj_base_uri']);
 
         $mockHandler = new MockHandler();
         $mockedClient = new Client(['handler' => HandlerStack::create($mockHandler)]);
 
-        $app = (new ApplicationGetter())->getApp();
+        $app = (new ApplicationGetter())->getApp($config);
         $container = $app->getContainer();
         self::assertInstanceOf(Container::class, $container);
         $container->set(Client::class, $mockedClient);
@@ -47,5 +51,18 @@ class DefaultConfigTest extends TestCase
 
         self::assertSame(200, $response->getStatusCode());
         self::assertStringContainsString('https://staging.kissj.net/v3/entry/participant/1', $body);
+    }
+
+    public function testLocalConfigOverridesPerKeyAndKeepsDistDefaults(): void
+    {
+        $localPath = sys_get_temp_dir() . '/entry-kissj-test-config.php';
+        file_put_contents($localPath, "<?php return ['kissj_base_uri' => 'https://example.test/'];");
+
+        $config = (new ApplicationGetter())->loadConfig($localPath);
+        unlink($localPath);
+
+        self::assertSame('https://example.test/', $config['kissj_base_uri']);
+        self::assertSame('2006-08-01', $config['adult_cutoff_date']);
+        self::assertTrue($config['sfh_required']);
     }
 }

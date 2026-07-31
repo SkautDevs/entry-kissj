@@ -19,7 +19,8 @@ use Twig\Error\SyntaxError;
 
 class Controller
 {
-    public const URL_KISSJ = 'v3/entry/list';
+    // explicit paidOnly - kissj falls back to paid-only anyway, but logs an alert when the param is missing
+    public const URL_KISSJ = 'v3/entry/list?paidOnly=true';
     public const BEARER_TOKEN_SESSION = 'bearerToken';
     private const BEARER_TOKEN_FORM = 'bearerToken';
 

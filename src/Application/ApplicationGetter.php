@@ -34,9 +34,8 @@ class ApplicationGetter
     /**
      * @return array{kissj_base_uri: string, adult_cutoff_date: string, sfh_required: bool}
      */
-    private function loadConfig(): array
+    public function loadConfig(string $localPath = __DIR__ . '/../../config.php'): array
     {
-        $localPath = __DIR__ . '/../../config.php';
         $distPath = __DIR__ . '/../../config.dist.php';
 
         /** @var array<string,mixed> $distConfig */
