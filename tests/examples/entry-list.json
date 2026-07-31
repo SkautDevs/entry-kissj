@@ -13,6 +13,8 @@
                 "birthDate": {"date": "1990-05-01 00:00:00.000000", "timezone_type": 3, "timezone": "Europe/Prague"},
                 "entryStatus": "valid",
                 "sfh": true,
+                "tshirtShape": "pánské",
+                "tshirtSize": "XL (větší)",
                 "participants": {
                     "2": {
                         "id": 2,
@@ -24,6 +26,8 @@
                         "birthDate": {"date": "2007-01-01 00:00:00.000000", "timezone_type": 3, "timezone": "Europe/Prague"},
                         "entryStatus": "valid",
                         "sfh": true,
+                        "tshirtShape": "dámské",
+                        "tshirtSize": "S (malé)",
                         "participants": []
                     }
                 }
@@ -41,6 +45,8 @@
                 "birthDate": {"date": "1985-03-03 00:00:00.000000", "timezone_type": 3, "timezone": "Europe/Prague"},
                 "entryStatus": "used",
                 "sfh": true,
+                "tshirtShape": null,
+                "tshirtSize": null,
                 "participants": []
             }
         },

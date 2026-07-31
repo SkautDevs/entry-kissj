@@ -103,7 +103,8 @@ async function sendScanEntryRequest(entryCode)
             return;
         }
 
-        showResultOverlay('success', 'VSTUP OK', responseData.fullName + ' — věk ' + (responseData.ageAtEventStart ?? '?'));
+        const tshirt = responseData.tshirtSize ? ' — 👕 ' + responseData.tshirtSize : '';
+        showResultOverlay('success', 'VSTUP OK', responseData.fullName + ' — věk ' + (responseData.ageAtEventStart ?? '?') + tshirt);
         refreshList();
     } catch (error) {
         showResultOverlay('error', 'CHYBA SPOJENÍ', 'zkus znovu');

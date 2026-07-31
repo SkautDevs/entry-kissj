@@ -4,3 +4,4 @@
 {% if p.patrolName %}{{ p.patrolName }} |{% endif %}
     {{ p.tieCode }} |
 {% if date(p.birthDate.date) < date(adult_cutoff_date) %}18+{% else %}17-{% endif %} |
+{% if p.tshirtSize is defined and p.tshirtSize %} 👕 {{ p.tshirtSize }} |{% endif %}
