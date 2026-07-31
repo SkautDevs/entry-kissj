@@ -50,6 +50,22 @@
                 "participants": []
             }
         },
+        "ot": {
+            "5": {
+                "id": 5,
+                "firstname": "Olga",
+                "lastname": "Orgová",
+                "nickname": "",
+                "patrolName": null,
+                "tieCode": "ZABCDE",
+                "birthDate": {"date": "1988-02-02 00:00:00.000000", "timezone_type": 3, "timezone": "Europe/Prague"},
+                "entryStatus": "valid",
+                "sfh": true,
+                "tshirtShape": null,
+                "tshirtSize": null,
+                "participants": []
+            }
+        },
         "guest": {
             "4": {
                 "id": 4,

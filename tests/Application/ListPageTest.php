@@ -23,6 +23,8 @@ class ListPageTest extends AppTestCase
         self::assertStringContainsString('Jana Nováková', $body);
         self::assertStringContainsString('Petr Malý', $body);
         self::assertStringContainsString('Ivo Servisák', $body);
+        self::assertStringContainsString('Olga Orgová', $body);
+        self::assertStringContainsString('org tým (1)', $body);
         self::assertStringContainsString('Gustav Hostů', $body);
         self::assertStringContainsString('⌛ na cestě', $body);
         self::assertStringContainsString('🎪 na akci', $body);
