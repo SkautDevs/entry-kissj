@@ -158,6 +158,11 @@ footer {
     margin-top: 1rem;
 }
 
+.signUnmatched {
+    color: var(--color-grey);
+    font-size: 0.85em;
+}
+
 .inline {
     display: inline;
 }

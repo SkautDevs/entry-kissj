@@ -36,6 +36,23 @@ class ListPageTest extends AppTestCase
         self::assertStringContainsString('👕 XL (větší)', $body);
         self::assertStringContainsString('👕 S (malé)', $body);
         self::assertSame(2, substr_count($body, '👕'));
+        // sign-people.txt matches Jana (reversed order in file) and group member Petr
+        self::assertSame(2, substr_count($body, '✍️ potřeba podepsat'));
+        self::assertStringContainsString('nenapárováno ze sign-people.txt: Jan Nowak', $body);
+    }
+
+    public function testSignBadgesOffWhenFileMissing(): void
+    {
+        $config = self::TEST_CONFIG;
+        $config['sign_people_file'] = __DIR__ . '/../examples/does-not-exist.txt';
+        $app = $this->getAppWithMockedKissj($config);
+        $_SESSION['bearerToken'] = 'TESTTOKEN';
+        $this->queueListResponse($this->loadExampleList());
+
+        $body = (string)$this->doRequest($app, 'GET', '/')->getBody();
+
+        self::assertStringNotContainsString('✍️', $body);
+        self::assertStringNotContainsString('nenapárováno', $body);
     }
 
     public function testExpiredTokenRedirectsToTokenForm(): void
@@ -148,5 +165,9 @@ class ListPageTest extends AppTestCase
         self::assertStringContainsString('id="scanView"', $body);
         self::assertStringContainsString('data-kissj-base-url="https://kissj.test/"', $body);
         self::assertStringContainsString('Skenovat', $body);
+        // normalized sign-list names embedded for the QR overlay (json_encode escapes non-ascii)
+        self::assertStringContainsString('data-sign-names=', $body);
+        self::assertStringContainsString('jana nováková', $body);
+        self::assertStringContainsString('malý petr', $body);
     }
 }

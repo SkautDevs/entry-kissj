@@ -13,7 +13,12 @@ use Zeuxisoo\Whoops\Slim\WhoopsMiddleware;
 class ApplicationGetter
 {
     /**
-     * @param array{kissj_base_uri: string, adult_cutoff_date: string, sfh_required: bool}|null $config
+     * @param array{
+     *     kissj_base_uri: string,
+     *     adult_cutoff_date: string,
+     *     sfh_required: bool,
+     *     sign_people_file: string,
+     * }|null $config
      */
     public function getApp(?array $config = null): App
     {
@@ -32,7 +37,7 @@ class ApplicationGetter
     }
 
     /**
-     * @return array{kissj_base_uri: string, adult_cutoff_date: string, sfh_required: bool}
+     * @return array{kissj_base_uri: string, adult_cutoff_date: string, sfh_required: bool, sign_people_file: string}
      */
     public function loadConfig(string $localPath = __DIR__ . '/../../config.php'): array
     {
@@ -43,19 +48,25 @@ class ApplicationGetter
         /** @var array<string,mixed> $localConfig */
         $localConfig = file_exists($localPath) ? require $localPath : [];
 
-        /** @var array{kissj_base_uri: string, adult_cutoff_date: string, sfh_required: bool} $config */
+        /** @var array{kissj_base_uri: string, adult_cutoff_date: string, sfh_required: bool, sign_people_file: string} $config */
         $config = array_merge($distConfig, $localConfig);
 
         return $config;
     }
 
     /**
-     * @param array{kissj_base_uri: string, adult_cutoff_date: string, sfh_required: bool} $config
+     * @param array{
+     *     kissj_base_uri: string,
+     *     adult_cutoff_date: string,
+     *     sfh_required: bool,
+     *     sign_people_file: string,
+     * } $config
      * @return array<string,mixed>
      */
     private function getContainerDefinition(array $config): array
     {
         $container = [];
+        $container[SignList::class] = new SignList($config['sign_people_file']);
         $container[Client::class] = new Client([
             'base_uri' => $config['kissj_base_uri'],
             'timeout'  => 5,

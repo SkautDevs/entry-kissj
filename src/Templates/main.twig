@@ -21,7 +21,7 @@
 
 <button type="button" class="btn" id="scanButton" onclick="openScanView()">📷 Skenovat</button>
 
-<div class="scanView" id="scanView" style="display: none" data-kissj-base-url="{{ kissj_base_url }}">
+<div class="scanView" id="scanView" style="display: none" data-kissj-base-url="{{ kissj_base_url }}" data-sign-names="{{ signNames|json_encode(constant('JSON_UNESCAPED_UNICODE')) }}">
     <video id="scanVideo" playsinline muted></video>
     <button type="button" class="btn scanClose" onclick="closeScanView()">✕ Zavřít</button>
 </div>
@@ -39,5 +39,8 @@
 {% endif %}
 {% if list.roles.guest %}
     {% include 'roleList.twig' with { 'role': 'guest', 'participants': list.roles.guest } %}
+{% endif %}
+{% if signUnmatched %}
+    <p class="signUnmatched">✍️ nenapárováno ze sign-people.txt: {{ signUnmatched|join(', ') }}</p>
 {% endif %}
 {% endblock %}
