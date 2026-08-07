@@ -153,6 +153,31 @@ class ListPageTest extends AppTestCase
         self::assertStringNotContainsString('disabled', $troopMatches[0]);
     }
 
+    public function testGroupLeaveButtonEnabledForLeaderOnSite(): void
+    {
+        $app = $this->getAppWithMockedKissj();
+        $_SESSION['bearerToken'] = 'TESTTOKEN';
+        $list = $this->loadExampleList();
+        /** @var array<string,mixed> $roles */
+        $roles = $list['roles'];
+        /** @var array<int|string,mixed> $pl */
+        $pl = $roles['pl'];
+        /** @var mixed $leaderValue */
+        $leaderValue = $pl['1'];
+        /** @var array<string,mixed> $leader */
+        $leader = is_array($leaderValue) ? $leaderValue : [];
+        $leader['entryStatus'] = 'used';
+        $pl['1'] = $leader;
+        $roles['pl'] = $pl;
+        $list['roles'] = $roles;
+        $this->queueListResponse($list);
+
+        $body = (string)$this->doRequest($app, 'GET', '/')->getBody();
+
+        self::assertSame(1, preg_match('~v3/leave/group/1".*?Odchod celé skupiny~s', $body, $matches));
+        self::assertStringNotContainsString('disabled', $matches[0]);
+    }
+
     public function testScanViewMarkupPresent(): void
     {
         $app = $this->getAppWithMockedKissj();

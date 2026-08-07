@@ -23,6 +23,19 @@
                 " value="Vstup celé skupiny">
             <span class="formResult">✔</span>
         </form>
+        <form
+            class="inline"
+            method="POST"
+            action="{{ kissj_base_url ~ 'v3/leave/group/' ~ p.id }}"
+            onsubmit="sendGroupRequest(event, this, '{{ (p.firstname ~ ' ' ~ p.lastname)|e('js') }}')"
+        >
+            <input type="submit" class="btn
+                {% if p.entryStatus != 'used' %}
+                    disabled" disabled="disabled
+                {% endif %}
+                " value="Odchod celé skupiny">
+            <span class="formResult">✔</span>
+        </form>
     {% endif %}
 
     {% include "participantButtons.twig" with {'pButtons': p} %}
