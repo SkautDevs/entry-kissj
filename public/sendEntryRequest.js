@@ -53,11 +53,12 @@ async function sendEntryRequest(event, form, participantId, participantName)
     }
 }
 
-async function sendTroopEntryRequest(event, form, leaderName)
+async function sendGroupRequest(event, form, leaderName)
 {
     event.preventDefault();
     const resultElement = form.getElementsByClassName('formResult')[0];
     resultElement.innerText = '↻';
+    const isLeave = form.action.includes('/leave/');
 
     try {
         const response = await fetch(
@@ -81,8 +82,12 @@ async function sendTroopEntryRequest(event, form, leaderName)
 
         resultElement.innerText = '✔';
         const alteredIds = responseData.alteredParticipantIds || [];
-        alteredIds.forEach(id => updateParticipantStatus(id, false));
-        showResultOverlay('success', 'VSTUP OK', leaderName + ' — vstoupilo ' + alteredIds.length + ' lidí');
+        alteredIds.forEach(id => updateParticipantStatus(id, isLeave));
+        showResultOverlay(
+            'success',
+            isLeave ? 'ODCHOD OK' : 'VSTUP OK',
+            leaderName + (isLeave ? ' — odešlo ' : ' — vstoupilo ') + alteredIds.length + ' lidí',
+        );
     } catch (error) {
         resultElement.innerText = '☠';
         showResultOverlay('error', 'CHYBA SPOJENÍ', 'zkus znovu');
