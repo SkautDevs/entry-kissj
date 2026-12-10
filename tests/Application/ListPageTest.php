@@ -31,7 +31,7 @@ class ListPageTest extends AppTestCase
         self::assertStringContainsString('👋 pryč', $body);
         self::assertStringContainsString('bearerToken=TESTTOKEN', $response->getHeaderLine('Set-Cookie'));
         self::assertStringContainsString('https://kissj.test/v3/entry/participant/1', $body);
-        self::assertSame('paidOnly=true', $this->mockHandler->getLastRequest()?->getUri()->getQuery());
+        self::assertSame('paidOnly=1', $this->mockHandler->getLastRequest()?->getUri()->getQuery());
         // tshirt size from kissj shows in the list; Ivo has none so his 👕 badge is absent
         self::assertStringContainsString('👕 XL (větší)', $body);
         self::assertStringContainsString('👕 S (malé)', $body);

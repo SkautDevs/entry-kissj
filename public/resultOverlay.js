@@ -1,6 +1,6 @@
 const OVERLAY_SUCCESS_HIDE_MS = 2000;
 
-function showResultOverlay(kind, title, detail)
+function showResultOverlay(kind, title, detail, onClick = hideResultOverlay)
 {
     hideResultOverlay();
 
@@ -18,7 +18,7 @@ function showResultOverlay(kind, title, detail)
         overlay.appendChild(detailElement);
     }
 
-    overlay.addEventListener('click', hideResultOverlay);
+    overlay.addEventListener('click', onClick);
     document.body.appendChild(overlay);
 
     if (kind === 'success') {
@@ -28,6 +28,14 @@ function showResultOverlay(kind, title, detail)
             }
         }, OVERLAY_SUCCESS_HIDE_MS);
     }
+}
+
+// kissj rejected the token (401) - tapping leads to the token form
+function showInvalidTokenOverlay()
+{
+    showResultOverlay('rejected', 'NEPLATNÝ TOKEN', 'klepni a zadej nový', () => {
+        window.location.href = 'showBearerTokenInput';
+    });
 }
 
 function hideResultOverlay()

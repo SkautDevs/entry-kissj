@@ -95,19 +95,18 @@ async function sendScanEntryRequest(entryCode)
             kissjBaseUrl + 'v3/entry/code/' + encodeURIComponent(entryCode),
             {
                 method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({eventSecret: getBearerTokenFromCookie()}),
+                headers: {'authorization': 'Bearer ' + getBearerTokenFromCookie()},
                 signal: AbortSignal.timeout(10000),
             },
         );
 
-        const responseData = await response.json();
-        if (!response.ok) {
-            showResultOverlay('rejected', 'ZAMÍTNUTO', responseData.reason || '');
+        const responseData = await readKissjResponse(response);
+        if (!response.ok || responseData === null) {
+            showKissjFailure(response, responseData, '');
             return;
         }
         if (responseData.status === 'used') {
-            const enteredAt = (responseData.entryDateTime || '').replace('T', ' ').substring(0, 16);
+            const enteredAt = formatEntryDateTime(responseData.entryDateTime);
             showResultOverlay('rejected', 'UŽ VSTOUPIL', responseData.fullName + ' — ' + enteredAt);
             return;
         }
