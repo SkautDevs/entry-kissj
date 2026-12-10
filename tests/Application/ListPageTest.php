@@ -36,6 +36,8 @@ class ListPageTest extends AppTestCase
         self::assertStringContainsString('👕 XL (větší)', $body);
         self::assertStringContainsString('👕 S (malé)', $body);
         self::assertSame(2, substr_count($body, '👕'));
+        // group row counts the leader plus members: Jana + Petr
+        self::assertMatchesRegularExpression('~2\s+účastníků~', $body);
         // sign-people.txt matches Jana (reversed order in file) and group member Petr
         self::assertSame(2, substr_count($body, '✍️ potřeba podepsat'));
         self::assertStringContainsString('nenapárováno ze sign-people.txt: Jan Nowak', $body);

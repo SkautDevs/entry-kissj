@@ -4,6 +4,7 @@
     </summary>
     {% include "participantStatus.twig" with {'p': p} %} |
     {% if role == 'skupiny' %}
+        {{ p.participants|length + 1 }} účastníků |
         <form
             class="inline"
             method="POST"
