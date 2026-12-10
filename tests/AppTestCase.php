@@ -11,6 +11,7 @@ use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Psr7\Response as GuzzleResponse;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ResponseInterface;
 use Slim\App;
 use Slim\Psr7\Factory\ServerRequestFactory;
@@ -25,10 +26,25 @@ abstract class AppTestCase extends TestCase
     ];
 
     protected MockHandler $mockHandler;
+    private mixed $errorHandlerBefore;
+    private mixed $exceptionHandlerBefore;
 
     protected function setUp(): void
     {
         $_SESSION = [];
+        $this->errorHandlerBefore = get_error_handler();
+        $this->exceptionHandlerBefore = get_exception_handler();
+    }
+
+    // WhoopsMiddleware registers its own error and exception handler on every request and never removes them
+    protected function tearDown(): void
+    {
+        while (get_error_handler() !== $this->errorHandlerBefore && get_error_handler() !== null) {
+            restore_error_handler();
+        }
+        while (get_exception_handler() !== $this->exceptionHandlerBefore && get_exception_handler() !== null) {
+            restore_exception_handler();
+        }
     }
 
     /**
@@ -38,6 +54,7 @@ abstract class AppTestCase extends TestCase
      *     sfh_required: bool,
      *     sign_people_file: string,
      * }|null $config
+     * @return App<ContainerInterface|null>
      */
     protected function getAppWithMockedKissj(?array $config = null): App
     {
@@ -53,6 +70,7 @@ abstract class AppTestCase extends TestCase
     }
 
     /**
+     * @param App<ContainerInterface|null> $app
      * @param array<string,string>|null $parsedBody
      */
     protected function doRequest(

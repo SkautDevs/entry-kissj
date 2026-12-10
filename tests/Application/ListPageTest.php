@@ -116,7 +116,7 @@ class ListPageTest extends AppTestCase
 
         self::assertStringContainsString('❌ SFH ❌', $body);
         self::assertSame(1, preg_match('~v3/entry/participant/1.*?Samostatný vstup~s', $body, $matches));
-        self::assertStringContainsString('disabled', $matches[0]);
+        self::assertStringContainsString('disabled', $matches[0] ?? '');
     }
 
     public function testSfhIgnoredWhenNotRequired(): void
@@ -150,9 +150,9 @@ class ListPageTest extends AppTestCase
 
         self::assertStringNotContainsString('❌ SFH ❌', $body);
         self::assertSame(1, preg_match('~v3/entry/participant/1.*?Samostatný vstup~s', $body, $entryMatches));
-        self::assertStringNotContainsString('disabled', $entryMatches[0]);
+        self::assertStringNotContainsString('disabled', $entryMatches[0] ?? '');
         self::assertSame(1, preg_match('~v3/entry/group/1.*?Vstup celé skupiny~s', $body, $troopMatches));
-        self::assertStringNotContainsString('disabled', $troopMatches[0]);
+        self::assertStringNotContainsString('disabled', $troopMatches[0] ?? '');
     }
 
     public function testGroupLeaveButtonEnabledForLeaderOnSite(): void
@@ -177,7 +177,7 @@ class ListPageTest extends AppTestCase
         $body = (string)$this->doRequest($app, 'GET', '/')->getBody();
 
         self::assertSame(1, preg_match('~v3/leave/group/1".*?Odchod celé skupiny~s', $body, $matches));
-        self::assertStringNotContainsString('disabled', $matches[0]);
+        self::assertStringNotContainsString('disabled', $matches[0] ?? '');
     }
 
     public function testScanViewMarkupPresent(): void

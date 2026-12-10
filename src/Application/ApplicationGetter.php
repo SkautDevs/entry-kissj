@@ -5,6 +5,7 @@ namespace EntryKissj\Application;
 use DI\Bridge\Slim\Bridge;
 use DI\ContainerBuilder;
 use GuzzleHttp\Client;
+use Psr\Container\ContainerInterface;
 use Slim\App;
 use Slim\Views\Twig;
 use Twig\Extension\DebugExtension;
@@ -19,6 +20,7 @@ class ApplicationGetter
      *     sfh_required: bool,
      *     sign_people_file: string,
      * }|null $config
+     * @return App<ContainerInterface|null>
      */
     public function getApp(?array $config = null): App
     {
@@ -72,7 +74,7 @@ class ApplicationGetter
             'timeout'  => 5,
             'headers' => [
                 'Accept' => 'application/json',
-                'Authorization' => sprintf('Bearer %s', $_SESSION[Controller::BEARER_TOKEN_SESSION] ?? ''),
+                'Authorization' => 'Bearer ' . Controller::getSessionBearerToken(),
             ]
         ]);
         $container[Twig::class] = function () use ($config): Twig {
@@ -90,6 +92,10 @@ class ApplicationGetter
         return $container;
     }
 
+    /**
+     * @param App<ContainerInterface|null> $app
+     * @return App<ContainerInterface|null>
+     */
     private function addRoutes(App $app): App
     {
         $app->get('/showBearerTokenInput', Controller::class . '::showBearerTokenInput')
@@ -104,6 +110,10 @@ class ApplicationGetter
         return $app;
     }
 
+    /**
+     * @param App<ContainerInterface|null> $app
+     * @return App<ContainerInterface|null>
+     */
     private function addMiddlewares(App $app): App
     {
         $app->addRoutingMiddleware();// keep before any redirections

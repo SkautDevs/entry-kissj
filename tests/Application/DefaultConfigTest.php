@@ -10,16 +10,11 @@ use GuzzleHttp\Client;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Psr7\Response as GuzzleResponse;
-use PHPUnit\Framework\TestCase;
 use Slim\Psr7\Factory\ServerRequestFactory;
+use Tests\AppTestCase;
 
-class DefaultConfigTest extends TestCase
+class DefaultConfigTest extends AppTestCase
 {
-    protected function setUp(): void
-    {
-        $_SESSION = [];
-    }
-
     public function testDistConfigAloneRendersStagingUrls(): void
     {
         $_SESSION['bearerToken'] = 'TESTTOKEN';

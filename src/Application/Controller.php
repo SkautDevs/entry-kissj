@@ -24,6 +24,13 @@ class Controller
     public const BEARER_TOKEN_SESSION = 'bearerToken';
     private const BEARER_TOKEN_FORM = 'bearerToken';
 
+    public static function getSessionBearerToken(): string
+    {
+        $token = $_SESSION[self::BEARER_TOKEN_SESSION] ?? '';
+
+        return is_string($token) ? $token : '';
+    }
+
     public function showBearerTokenInput(
         Response $response,
         Twig $twig,
@@ -88,7 +95,7 @@ class Controller
         // not HttpOnly - sendEntryRequest.js must read the token to call kissj directly
         $bearerTokenCookie = sprintf(
             'bearerToken=%s; Max-Age=86400; Path=/; SameSite=Strict%s',
-            urlencode((string)$_SESSION[self::BEARER_TOKEN_SESSION]),
+            urlencode(self::getSessionBearerToken()),
             isset($_SERVER['HTTPS']) ? '; Secure' : '',
         );
         $response = $response->withHeader('Set-Cookie', $bearerTokenCookie);
