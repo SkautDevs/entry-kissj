@@ -78,6 +78,9 @@ class Controller
         }
         $body = (string)$httpResponse->getBody();
         $jsonDecode = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
+        if (is_array($jsonDecode) && is_array($jsonDecode['roles'] ?? null)) {
+            $jsonDecode['roles'] = array_map($this->markMissingSfh(...), $jsonDecode['roles']);
+        }
 
         // not HttpOnly - sendEntryRequest.js must read the token to call kissj directly
         $bearerTokenCookie = sprintf(
@@ -91,6 +94,60 @@ class Controller
             'main.twig',
             ['list' => $jsonDecode],
         );
+    }
+
+    private function markMissingSfh(mixed $people): mixed
+    {
+        if (is_array($people) === false) {
+            return $people;
+        }
+
+        return array_map($this->markPersonMissingSfh(...), $people);
+    }
+
+    private function markPersonMissingSfh(mixed $person): mixed
+    {
+        if (is_array($person) === false) {
+            return $person;
+        }
+        $members = $this->markMissingSfh($person['participants'] ?? []);
+        $sfhMissing = ($person['sfhRequired'] ?? false) === true && ($person['sfh'] ?? false) !== true;
+        $person['participants'] = $members;
+        $person['sfhMissing'] = $sfhMissing;
+        $person['groupSfhMissingNames'] = array_merge(
+            $sfhMissing === true ? [$this->getFullName($person)] : [],
+            $this->getMembersMissingSfhNames($members),
+        );
+
+        return $person;
+    }
+
+    /**
+     * @return array<mixed>
+     */
+    private function getMembersMissingSfhNames(mixed $members): array
+    {
+        if (is_array($members) === false) {
+            return [];
+        }
+
+        return array_merge(
+            [],
+            ...array_map(
+                fn (mixed $member): array => is_array($member) ? (array)$member['groupSfhMissingNames'] : [],
+                array_values($members),
+            ),
+        );
+    }
+
+    /**
+     * @param array<mixed> $person
+     */
+    private function getFullName(array $person): string
+    {
+        $names = array_filter([$person['firstname'] ?? null, $person['lastname'] ?? null], is_string(...));
+
+        return trim(implode(' ', $names));
     }
 
     /**

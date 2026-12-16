@@ -17,7 +17,6 @@ class ApplicationGetter
      * @param array{
      *     kissj_base_uri: string,
      *     adult_cutoff_date: string,
-     *     sfh_required: bool,
      * }|null $config
      * @return App<ContainerInterface|null>
      */
@@ -38,7 +37,7 @@ class ApplicationGetter
     }
 
     /**
-     * @return array{kissj_base_uri: string, adult_cutoff_date: string, sfh_required: bool}
+     * @return array{kissj_base_uri: string, adult_cutoff_date: string}
      */
     public function loadConfig(string $localPath = __DIR__ . '/../../config.php'): array
     {
@@ -49,7 +48,7 @@ class ApplicationGetter
         /** @var array<string,mixed> $localConfig */
         $localConfig = file_exists($localPath) ? require $localPath : [];
 
-        /** @var array{kissj_base_uri: string, adult_cutoff_date: string, sfh_required: bool} $config */
+        /** @var array{kissj_base_uri: string, adult_cutoff_date: string} $config */
         $config = array_merge($distConfig, $localConfig);
 
         return $config;
@@ -59,7 +58,6 @@ class ApplicationGetter
      * @param array{
      *     kissj_base_uri: string,
      *     adult_cutoff_date: string,
-     *     sfh_required: bool,
      * } $config
      * @return array<string,mixed>
      */
@@ -81,7 +79,6 @@ class ApplicationGetter
             $twig->addExtension(new DebugExtension());
             $twig->getEnvironment()->addGlobal('kissj_base_url', $config['kissj_base_uri']);
             $twig->getEnvironment()->addGlobal('adult_cutoff_date', $config['adult_cutoff_date']);
-            $twig->getEnvironment()->addGlobal('sfh_required', $config['sfh_required']);
 
             return $twig;
         };

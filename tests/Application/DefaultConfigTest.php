@@ -58,6 +58,5 @@ class DefaultConfigTest extends AppTestCase
 
         self::assertSame('https://example.test/', $config['kissj_base_uri']);
         self::assertSame('2006-08-01', $config['adult_cutoff_date']);
-        self::assertTrue($config['sfh_required']);
     }
 }

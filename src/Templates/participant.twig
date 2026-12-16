@@ -11,18 +11,13 @@
             action="{{ kissj_base_url ~ 'v3/entry/group/' ~ p.id }}"
             onsubmit="sendGroupRequest(event, this, '{{ (p.firstname ~ ' ' ~ p.lastname)|e('js') }}')"
         >
-            {% set troopSfh = true %}
-            {% for participant in p.participants %}
-                {% if participant.sfh == false %}
-                    {% set troopSfh = false %}
-                {% endif %}
-            {% endfor %}
             <input type="submit" class="btn
-                {% if (sfh_required and (not troopSfh or not p.sfh)) or p.entryStatus == 'used' %}
+                {% if p.groupSfhMissingNames or p.entryStatus == 'used' %}
                     disabled" disabled="disabled
                 {% endif %}
                 " value="Vstup celé skupiny">
             <span class="formResult">✔</span>
+            {% if p.groupSfhMissingNames %}<span class="sfhMissingNames">chybí SFH: {{ p.groupSfhMissingNames|join(', ') }}</span>{% endif %}
         </form>
         <form
             class="inline"

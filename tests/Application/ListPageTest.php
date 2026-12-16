@@ -81,61 +81,49 @@ class ListPageTest extends AppTestCase
         self::assertStringNotContainsString('17-', $body);
     }
 
-    public function testSfhBlocksEntryWhenRequired(): void
+    public function testSfhMarksOnlyPeopleWhoNeedIt(): void
     {
-        $app = $this->getAppWithMockedKissj();
-        $_SESSION['bearerToken'] = 'TESTTOKEN';
-        $list = $this->loadExampleList();
-        /** @var array<string,mixed> $roles */
-        $roles = $list['roles'];
-        /** @var array<string,mixed> $pl */
-        $pl = $roles['pl'];
-        $pl['1']['sfh'] = false;
-        $roles['pl'] = $pl;
-        $list['roles'] = $roles;
-        $this->queueListResponse($list);
-
-        $body = (string)$this->doRequest($app, 'GET', '/')->getBody();
-
-        self::assertStringContainsString('❌ SFH ❌', $body);
-        self::assertSame(1, preg_match('~v3/entry/participant/1.*?Samostatný vstup~s', $body, $matches));
-        self::assertStringContainsString('disabled', $matches[0] ?? '');
-    }
-
-    public function testSfhIgnoredWhenNotRequired(): void
-    {
-        $config = self::TEST_CONFIG;
-        $config['sfh_required'] = false;
-        $app = $this->getAppWithMockedKissj($config);
-        $_SESSION['bearerToken'] = 'TESTTOKEN';
-        $list = $this->loadExampleList();
-        /** @var array<string,mixed> $roles */
-        $roles = $list['roles'];
-        /** @var array<int|string,mixed> $pl */
-        $pl = $roles['pl'];
-        /** @var mixed $participantValue */
-        $participantValue = $pl['1'];
-        /** @var array<string,mixed> $participant */
-        $participant = is_array($participantValue) ? $participantValue : [];
-        $participant['sfh'] = false;
-        /** @var mixed $participantsValue */
-        $participantsValue = $participant['participants'];
-        /** @var array<string,mixed> $participants */
-        $participants = is_array($participantsValue) ? $participantsValue : [];
-        $participants['2']['sfh'] = false;
-        $participant['participants'] = $participants;
-        $pl['1'] = $participant;
-        $roles['pl'] = $pl;
-        $list['roles'] = $roles;
-        $this->queueListResponse($list);
-
-        $body = (string)$this->doRequest($app, 'GET', '/')->getBody();
+        $body = $this->renderList($this->loadExampleList());
 
         self::assertStringNotContainsString('❌ SFH ❌', $body);
-        self::assertSame(1, preg_match('~v3/entry/participant/1.*?Samostatný vstup~s', $body, $entryMatches));
-        self::assertStringNotContainsString('disabled', $entryMatches[0] ?? '');
-        self::assertSame(1, preg_match('~v3/entry/group/1.*?Vstup celé skupiny~s', $body, $troopMatches));
-        self::assertStringNotContainsString('disabled', $troopMatches[0] ?? '');
+        self::assertSame(3, substr_count($body, ' ✓ '));
+        self::assertStringNotContainsString('chybí SFH', $body);
+        self::assertStringNotContainsString('disabled', $this->matchSingleEntry($body, 2));
+        self::assertStringNotContainsString('disabled', $this->matchGroupEntry($body));
+    }
+
+    public function testPersonMissingSfhCannotEnter(): void
+    {
+        $body = $this->renderList($this->exampleListWithPatrol(['sfh' => false]));
+
+        self::assertSame(1, substr_count($body, '❌ SFH ❌'));
+        self::assertStringContainsString('disabled', $this->matchSingleEntry($body, 1));
+    }
+
+    public function testMemberMissingSfhBlocksGroupEntry(): void
+    {
+        $body = $this->renderList($this->exampleListWithPatrol([], ['sfhRequired' => true]));
+
+        self::assertStringContainsString('disabled', $this->matchGroupEntry($body));
+        self::assertStringContainsString('chybí SFH: Petr Malý', $body);
+        self::assertStringNotContainsString('disabled', $this->matchSingleEntry($body, 1));
+        self::assertStringContainsString('disabled', $this->matchSingleEntry($body, 2));
+    }
+
+    public function testMissingSfhNamesStartWithLeader(): void
+    {
+        $body = $this->renderList($this->exampleListWithPatrol(['sfh' => false], ['sfhRequired' => true]));
+
+        self::assertStringContainsString('disabled', $this->matchGroupEntry($body));
+        self::assertStringContainsString('chybí SFH: Jana Nováková, Petr Malý', $body);
+    }
+
+    public function testMissingSfhNamesAreEscaped(): void
+    {
+        $body = $this->renderList($this->exampleListWithPatrol([], ['sfhRequired' => true, 'lastname' => '<b>Malý']));
+
+        self::assertStringContainsString('chybí SFH: Petr &lt;b&gt;Malý', $body);
+        self::assertStringNotContainsString('Petr <b>Malý', $body);
     }
 
     public function testGroupLeaveButtonEnabledForLeaderOnSite(): void
@@ -175,5 +163,56 @@ class ListPageTest extends AppTestCase
         self::assertStringContainsString('id="scanView"', $body);
         self::assertStringContainsString('data-kissj-base-url="https://kissj.test/"', $body);
         self::assertStringContainsString('Skenovat', $body);
+    }
+
+    /**
+     * @param array<string,mixed> $list
+     */
+    private function renderList(array $list): string
+    {
+        $app = $this->getAppWithMockedKissj();
+        $_SESSION['bearerToken'] = 'TESTTOKEN';
+        $this->queueListResponse($list);
+
+        return (string)$this->doRequest($app, 'GET', '/')->getBody();
+    }
+
+    private function matchSingleEntry(string $body, int $participantId): string
+    {
+        return $this->matchEntry($body, sprintf('~v3/entry/participant/%d.*?Samostatný vstup~s', $participantId));
+    }
+
+    private function matchGroupEntry(string $body): string
+    {
+        return $this->matchEntry($body, '~v3/entry/group/1.*?Vstup celé skupiny~s');
+    }
+
+    private function matchEntry(string $body, string $pattern): string
+    {
+        self::assertSame(1, preg_match($pattern, $body, $matches));
+
+        return $matches[0];
+    }
+
+    /**
+     * @param array<string,mixed> $leaderChanges
+     * @param array<string,mixed> $memberChanges
+     * @return array<string,mixed>
+     */
+    private function exampleListWithPatrol(array $leaderChanges, array $memberChanges = []): array
+    {
+        $list = $this->loadExampleList();
+        /** @var array<string,mixed> $roles */
+        $roles = $list['roles'];
+        /** @var array<int,array<string,mixed>> $patrols */
+        $patrols = $roles['pl'];
+        /** @var array<int,array<string,mixed>> $members */
+        $members = $patrols[1]['participants'];
+        $members[2] = array_merge($members[2], $memberChanges);
+        $patrols[1] = array_merge($patrols[1], $leaderChanges, ['participants' => $members]);
+        $roles['pl'] = $patrols;
+        $list['roles'] = $roles;
+
+        return $list;
     }
 }

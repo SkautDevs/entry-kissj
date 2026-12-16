@@ -13,6 +13,7 @@
                 "birthDate": {"date": "1990-05-01 00:00:00.000000", "timezone_type": 3, "timezone": "Europe/Prague"},
                 "entryStatus": "valid",
                 "sfh": true,
+                "sfhRequired": true,
                 "tshirtShape": "pánské",
                 "tshirtSize": "XL (větší)",
                 "participants": {
@@ -25,7 +26,8 @@
                         "tieCode": "GHJKLM",
                         "birthDate": {"date": "2007-01-01 00:00:00.000000", "timezone_type": 3, "timezone": "Europe/Prague"},
                         "entryStatus": "valid",
-                        "sfh": true,
+                        "sfh": false,
+                        "sfhRequired": false,
                         "tshirtShape": "dámské",
                         "tshirtSize": "S (malé)",
                         "participants": []
@@ -45,6 +47,7 @@
                 "birthDate": {"date": "1985-03-03 00:00:00.000000", "timezone_type": 3, "timezone": "Europe/Prague"},
                 "entryStatus": "used",
                 "sfh": true,
+                "sfhRequired": true,
                 "tshirtShape": null,
                 "tshirtSize": null,
                 "participants": []
@@ -61,6 +64,7 @@
                 "birthDate": {"date": "1988-02-02 00:00:00.000000", "timezone_type": 3, "timezone": "Europe/Prague"},
                 "entryStatus": "valid",
                 "sfh": true,
+                "sfhRequired": true,
                 "tshirtShape": null,
                 "tshirtSize": null,
                 "participants": []
@@ -76,7 +80,8 @@
                 "tieCode": "TUVWXY",
                 "birthDate": {"date": "1970-07-07 00:00:00.000000", "timezone_type": 3, "timezone": "Europe/Prague"},
                 "entryStatus": "left",
-                "sfh": false,
+                "sfh": true,
+                "sfhRequired": false,
                 "participants": []
             }
         }

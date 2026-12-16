@@ -21,7 +21,6 @@ abstract class AppTestCase extends TestCase
     public const TEST_CONFIG = [
         'kissj_base_uri' => 'https://kissj.test/',
         'adult_cutoff_date' => '2008-08-01',
-        'sfh_required' => true,
     ];
 
     protected MockHandler $mockHandler;
@@ -50,7 +49,6 @@ abstract class AppTestCase extends TestCase
      * @param array{
      *     kissj_base_uri: string,
      *     adult_cutoff_date: string,
-     *     sfh_required: bool,
      * }|null $config
      * @return App<ContainerInterface|null>
      */
