@@ -76,15 +76,6 @@ async function detectQrCode(detector, video)
     await sendScanEntryRequest(code);
 }
 
-function isOnSignList(fullName)
-{
-    const signNames = JSON.parse(document.getElementById('scanView').dataset.signNames || '[]');
-    // same normalization as SignList::normalizeName - lowercase, sorted tokens
-    const key = (fullName || '').toLowerCase().trim().split(/\s+/).sort().join(' ');
-
-    return signNames.includes(key);
-}
-
 async function sendScanEntryRequest(entryCode)
 {
     scanRequestInFlight = true;
@@ -112,8 +103,7 @@ async function sendScanEntryRequest(entryCode)
         }
 
         const tshirt = responseData.tshirtSize ? ' — 👕 ' + responseData.tshirtSize : '';
-        const needsSign = isOnSignList(responseData.fullName) ? ' — ✍️ potřeba podepsat' : '';
-        showResultOverlay('success', 'VSTUP OK', responseData.fullName + ' — věk ' + (responseData.ageAtEventStart ?? '?') + tshirt + needsSign);
+        showResultOverlay('success', 'VSTUP OK', responseData.fullName + ' — věk ' + (responseData.ageAtEventStart ?? '?') + tshirt);
         refreshList();
     } catch (error) {
         showResultOverlay('error', 'CHYBA SPOJENÍ', 'zkus znovu');

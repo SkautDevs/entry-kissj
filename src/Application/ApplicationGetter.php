@@ -18,7 +18,6 @@ class ApplicationGetter
      *     kissj_base_uri: string,
      *     adult_cutoff_date: string,
      *     sfh_required: bool,
-     *     sign_people_file: string,
      * }|null $config
      * @return App<ContainerInterface|null>
      */
@@ -39,7 +38,7 @@ class ApplicationGetter
     }
 
     /**
-     * @return array{kissj_base_uri: string, adult_cutoff_date: string, sfh_required: bool, sign_people_file: string}
+     * @return array{kissj_base_uri: string, adult_cutoff_date: string, sfh_required: bool}
      */
     public function loadConfig(string $localPath = __DIR__ . '/../../config.php'): array
     {
@@ -50,7 +49,7 @@ class ApplicationGetter
         /** @var array<string,mixed> $localConfig */
         $localConfig = file_exists($localPath) ? require $localPath : [];
 
-        /** @var array{kissj_base_uri: string, adult_cutoff_date: string, sfh_required: bool, sign_people_file: string} $config */
+        /** @var array{kissj_base_uri: string, adult_cutoff_date: string, sfh_required: bool} $config */
         $config = array_merge($distConfig, $localConfig);
 
         return $config;
@@ -61,14 +60,12 @@ class ApplicationGetter
      *     kissj_base_uri: string,
      *     adult_cutoff_date: string,
      *     sfh_required: bool,
-     *     sign_people_file: string,
      * } $config
      * @return array<string,mixed>
      */
     private function getContainerDefinition(array $config): array
     {
         $container = [];
-        $container[SignList::class] = new SignList($config['sign_people_file']);
         $container[Client::class] = new Client([
             'base_uri' => $config['kissj_base_uri'],
             'timeout'  => 5,

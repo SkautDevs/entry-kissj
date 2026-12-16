@@ -22,7 +22,6 @@ abstract class AppTestCase extends TestCase
         'kissj_base_uri' => 'https://kissj.test/',
         'adult_cutoff_date' => '2008-08-01',
         'sfh_required' => true,
-        'sign_people_file' => __DIR__ . '/examples/sign-people.txt',
     ];
 
     protected MockHandler $mockHandler;
@@ -52,7 +51,6 @@ abstract class AppTestCase extends TestCase
      *     kissj_base_uri: string,
      *     adult_cutoff_date: string,
      *     sfh_required: bool,
-     *     sign_people_file: string,
      * }|null $config
      * @return App<ContainerInterface|null>
      */
